@@ -8,7 +8,7 @@ name: ci
 
 jobs:
   lint-unit:
-    uses: sous-chefs/.github/.github/workflows/lint-unit.yml@main
+    uses: sous-chefs/.github/.github/workflows/lint-unit.yml@v9.0.4
     permissions:
       actions: write
       checks: write
@@ -81,7 +81,7 @@ jobs:
           git config --global maintenance.auto false
           git config --global gc.auto 0
       - name: Install Cinc Workstation
-        uses: sous-chefs/.github/.github/actions/install-workstation@main
+        uses: sous-chefs/.github/.github/actions/install-workstation@v9.0.4
       - name: Dokken
         uses: actionshub/test-kitchen@main
         env:
