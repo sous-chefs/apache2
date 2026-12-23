@@ -2,7 +2,10 @@
 
 [Back to resource list](../README.md#resources)
 
-Writes conf files to the `conf-available` folder, and passes enabled values to `apache2_config`.
+Accepts a name with or without the `.conf` suffix. Enabling writes the
+template in `conf-available` or the supplied path and repairs missing,
+incorrect or dangling links in `conf-enabled`. Disabling removes the link
+and retains the template.
 
 ## Actions
 

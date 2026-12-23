@@ -19,7 +19,8 @@ property :options, Hash,
          description: 'A hash to pass to the template'
 
 action :enable do
-  template ::File.join(new_resource.path, "#{new_resource.name}.conf") do
+  verify_enabled_path!
+  template available_path do
     cookbook new_resource.template_cookbook
     owner 'root'
     group new_resource.root_group
@@ -28,25 +29,28 @@ action :enable do
     variables new_resource.options.merge({ apache_dir: apache_dir })
   end
 
-  execute "a2enconf #{new_resource.name}" do
-    command "/usr/sbin/a2enconf #{new_resource.name}"
-    not_if { conf_enabled?(new_resource) }
+  target = available_path
+  link enabled_path do
+    to target
   end
 end
 
 action :disable do
-  execute "a2disconf #{new_resource.name}" do
-    command "/usr/sbin/a2disconf #{new_resource.name}"
-    only_if { conf_enabled?(new_resource) }
+  path = enabled_path
+  link path do
+    action :delete
+    only_if { ::File.symlink?(path) }
   end
 end
 
 action :delete do
-  link ::File.join(apache_dir, 'conf-enabled', "#{new_resource.name}.conf") do
+  path = enabled_path
+  link path do
     action :delete
+    only_if { ::File.symlink?(path) }
   end
 
-  file ::File.join(new_resource.path, "#{new_resource.name}.conf") do
+  file available_path do
     backup false
     action :delete
   end
@@ -54,4 +58,22 @@ end
 
 action_class do
   include Apache2::Cookbook::Helpers
+
+  def verify_enabled_path!
+    if ::File.exist?(enabled_path) && !::File.symlink?(enabled_path)
+      raise ArgumentError, "Refusing to replace non-link #{enabled_path}"
+    end
+  end
+
+  def conf_filename
+    "#{new_resource.name.delete_suffix('.conf')}.conf"
+  end
+
+  def available_path
+    ::File.join(new_resource.path, conf_filename)
+  end
+
+  def enabled_path
+    ::File.join(apache_dir, 'conf-enabled', conf_filename)
+  end
 end

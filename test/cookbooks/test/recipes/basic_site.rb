@@ -10,8 +10,18 @@ apache2_install 'default' do
   notifies :restart, 'apache2_service[default]'
 end
 
+# Seed a dangling link only on the first converge.
+link "#{apache_dir}/conf-enabled/local-example.conf" do
+  to "#{apache_helpers.apache_dir}/conf-available/missing.conf"
+  not_if { ::File.symlink?("#{apache_helpers.apache_dir}/conf-enabled/local-example.conf") }
+end
+
+apache2_conf 'local-example.conf' do
+  template_cookbook 'test'
+end
+
 apache2_module 'deflate' do
-  notifies :reload, 'apache2_service[default]'
+  apache_service_notification :reload
 end
 
 apache2_module 'headers' do

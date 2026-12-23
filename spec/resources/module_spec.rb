@@ -60,3 +60,26 @@ describe 'apache2_install' do
     end
   end
 end
+
+describe 'apache2_module service notifications' do
+  platform 'ubuntu'
+
+  recipe do
+    apache2_module 'headers' do
+      apache_service_notification :restart
+    end
+
+    apache2_module 'deflate' do
+      apache_service_notification :reload
+    end
+
+    apache2_module 'alias'
+    apache2_service 'default' do
+      action :nothing
+    end
+  end
+
+  it { expect(chef_run.apache2_module('headers')).to notify('apache2_service[default]').to(:restart).delayed }
+  it { expect(chef_run.apache2_module('deflate')).to notify('apache2_service[default]').to(:reload).delayed }
+  it { expect(chef_run.apache2_module('alias')).not_to notify('apache2_service[default]') }
+end

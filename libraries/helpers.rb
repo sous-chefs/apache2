@@ -215,10 +215,6 @@ module Apache2
         end
       end
 
-      def conf_enabled?(new_resource)
-        ::File.symlink?("#{apache_dir}/conf-enabled/#{new_resource.name}.conf")
-      end
-
       def mod_enabled?(new_resource)
         ::File.symlink?("#{apache_dir}/mods-enabled/#{new_resource.name}.load")
       end
