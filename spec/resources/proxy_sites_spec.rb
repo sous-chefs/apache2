@@ -21,9 +21,53 @@ describe 'proxy virtual hosts' do
 
     let(:site) { '/etc/apache2/sites-enabled/reverse_proxy-api.conf' }
     it { is_expected.to render_file(site).with_content('ProxyRequests Off') }
+    it { is_expected.not_to render_file(site).with_content('SSLProxyEngine') }
+    it { is_expected.not_to render_file(site).with_content('ProxyTimeout') }
     it { is_expected.to render_file(site).with_content('ProxyPreserveHost On') }
     it { is_expected.to render_file(site).with_content('ProxyPass "/" "http://127.0.0.1:8080/api/"') }
     it { is_expected.to render_file(site).with_content('ProxyPassReverse "/" "http://127.0.0.1:8080/api/"') }
+  end
+
+  context 'verified HTTPS backend' do
+    recipe do
+      apache2_reverse_proxy_site 'secure' do
+        server_name 'secure.example.org'
+        backend 'https://upstream.example.org:8443/api/'
+        backend_ca_file '/etc/ssl/ca.pem'
+        proxy_timeout 25
+      end
+    end
+
+    let(:site) { '/etc/apache2/sites-enabled/reverse_proxy-secure.conf' }
+    it { is_expected.to render_file(site).with_content('SSLProxyVerify require') }
+    it { is_expected.to render_file(site).with_content('SSLProxyCheckPeerName On') }
+    it { is_expected.to render_file(site).with_content('SSLProxyCheckPeerExpire On') }
+    it { is_expected.to render_file(site).with_content('SSLProxyCACertificateFile "/etc/ssl/ca.pem"') }
+    it { is_expected.to render_file(site).with_content('ProxyTimeout 25') }
+    it { is_expected.to render_file(site).with_content('ProxyPass "/" "https://upstream.example.org:8443/api/"') }
+  end
+
+  context 'HTTPS without a CA file' do
+    recipe do
+      apache2_reverse_proxy_site 'api' do
+        server_name 'api.example.org'
+        backend 'https://upstream.example.org/'
+      end
+    end
+
+    it { expect { chef_run }.to raise_error(ArgumentError, /require backend_ca_file/) }
+  end
+
+  context 'invalid timeout' do
+    recipe do
+      apache2_reverse_proxy_site 'api' do
+        server_name 'api.example.org'
+        backend 'http://localhost:8080'
+        proxy_timeout 0
+      end
+    end
+
+    it { expect { chef_run }.to raise_error(Chef::Exceptions::ValidationFailed, /positive/) }
   end
 
   context 'PHP-FPM socket' do

@@ -2,6 +2,17 @@
 <VirtualHost *:<%= @site.port %>>
   ServerName <%= @site.server_name %>
   ProxyRequests Off
+<% if @site.proxy_timeout -%>
+  ProxyTimeout <%= @site.proxy_timeout %>
+<% end -%>
+<% if @site.backend_ca_file -%>
+  SSLProxyEngine On
+  SSLProxyVerify require
+  SSLProxyVerifyDepth 5
+  SSLProxyCheckPeerName On
+  SSLProxyCheckPeerExpire On
+  SSLProxyCACertificateFile "<%= @site.backend_ca_file %>"
+<% end -%>
   ProxyPreserveHost <%= @site.preserve_host ? 'On' : 'Off' %>
   <Proxy "<%= backend %>*">
     Require all granted

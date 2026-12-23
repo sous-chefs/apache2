@@ -1,6 +1,6 @@
 # apache2_reverse_proxy_site
 
-Serve a named virtual host through an HTTP backend. Install Apache and load
+Serve a named virtual host through an HTTP or HTTPS backend. Install Apache and load
 the proxy and proxy_http modules first. Configure the listener separately.
 
 ```ruby
@@ -16,7 +16,7 @@ apache2_reverse_proxy_site 'api' do
 end
 ```
 
-The default action `:create` requires a server name and HTTP backend.
+The default action `:create` requires a server name and HTTP or HTTPS backend.
 Requests to the site root map to the supplied backend path. The resource
 adds a trailing slash, rewrites backend redirects with ProxyPassReverse and
 disables forward proxying. By default Apache uses the backend Host header.
@@ -25,3 +25,27 @@ Set `preserve_host true` to pass through the incoming Host header.
 The port defaults to 80. Apache checks configuration on each converge.
 Use `:delete` with the same resource name to remove the site configuration.
 The backend and shared modules stay in place.
+
+## HTTPS backends and timeouts
+
+Load mod_ssl and provision the trusted CA bundle before configuring an
+HTTPS backend. Supply the certificate hostname in the backend URL.
+Apache checks the certificate chain, hostname and expiration. The proxy
+accepts a verification depth of five. These settings affect the upstream
+connection only. Configure the client-facing listener separately.
+
+```ruby
+apache2_reverse_proxy_site 'secure' do
+  server_name 'secure.example.org'
+  backend 'https://upstream.example.org:8443/api/'
+  backend_ca_file '/etc/ssl/ca.pem'
+  proxy_timeout 25
+  notifies :reload, 'apache2_service[default]'
+end
+```
+
+The CA file is required for HTTPS and rejected for HTTP. On either scheme
+set `proxy_timeout` in positive whole seconds to override Apache's inherited
+[ProxyTimeout](https://httpd.apache.org/docs/2.4/mod/mod_proxy.html#proxytimeout)
+for this host. See the [mod_ssl documentation](https://httpd.apache.org/docs/2.4/mod/mod_ssl.html#sslproxyverify)
+for upstream certificate checks.
