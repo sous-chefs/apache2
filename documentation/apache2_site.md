@@ -19,7 +19,8 @@ The template for the site must be managed as a separate resource. For an example
 
 | Name | Type   | Default | Description                         |
 | ---- | ------ | ------- | ----------------------------------- |
-| name | String |         | Name of the site to enable/disable. |
+| site_name | String | Resource name | Site name with or without the .conf extension. |
+| strict | Boolean | false | Raise on enable when the site file is missing. By default a missing site is skipped. |
 
 ## Removal
 
