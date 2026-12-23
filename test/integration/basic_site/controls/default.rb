@@ -14,6 +14,14 @@ control 'hello-world' do
   end
 end
 
+control 'reverse-proxy-site' do
+  describe http('http://localhost/', headers: { 'Host' => 'frontend.example.test' }) do
+    its('status') { should eq 200 }
+    its('body') { should match /Hello World/ }
+    its('headers.Via') { should match /1\.[01]/ }
+  end
+end
+
 control 'disabled-site' do
   impact 1
   desc 'Site config should be installed, but disabled'

@@ -43,6 +43,13 @@ else
     listen_group apache_group
     notifies :install, 'apache2_install[default]'
   end
+  apache2_php_fpm_site 'pool' do
+    server_name 'pool.example.test'
+    document_root docroot_dir
+    socket php_fpm_socket
+    notifies :reload, 'apache2_service[default]'
+  end
+
   apache2_conf 'custom_php_pool' do
     template_cookbook 'test'
     options(

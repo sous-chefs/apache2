@@ -1,0 +1,16 @@
+<IfModule !proxy_fcgi_module>
+  Error "Enable proxy_fcgi before configuring PHP-FPM sites"
+</IfModule>
+<VirtualHost *:<%= @site.port %>>
+  ServerName <%= @site.server_name %>
+  DocumentRoot "<%= @site.document_root %>"
+  <Directory "<%= @site.document_root %>">
+    AllowOverride None
+    Options -Indexes
+    Require all granted
+    DirectoryIndex index.php index.html
+    <FilesMatch "\.php$">
+      SetHandler "proxy:unix:<%= @site.socket %>|fcgi://localhost/"
+    </FilesMatch>
+  </Directory>
+</VirtualHost>

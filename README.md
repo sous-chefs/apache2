@@ -125,6 +125,8 @@ Example wrapper cookbooks:
 * [mod_mpm_worker](documentation/apache2_mod_mpm_worker.md)
 * [mod_negotiation](documentation/apache2_mod_negotiation.md)
 * [mod_php](documentation/apache2_mod_php.md)
+* [php_fpm_site](documentation/apache2_php_fpm_site.md)
+* [reverse_proxy_site](documentation/apache2_reverse_proxy_site.md)
 * [mod_proxy](documentation/apache2_mod_proxy.md)
 * [mod_proxy_balancer](documentation/apache2_mod_proxy_balancer.md)
 * [mod_proxy_ftp](documentation/apache2_mod_proxy_ftp.md)

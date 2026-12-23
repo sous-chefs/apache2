@@ -73,6 +73,15 @@ apache2_site '000-default' do
   notifies :reload, 'apache2_service[default]'
 end
 
+apache2_module 'proxy'
+apache2_module 'proxy_http'
+
+apache2_reverse_proxy_site 'frontend' do
+  server_name 'frontend.example.test'
+  backend 'http://127.0.0.1:80/'
+  notifies :reload, 'apache2_service[default]'
+end
+
 apache2_service 'default' do
   action %i(enable start)
 end
