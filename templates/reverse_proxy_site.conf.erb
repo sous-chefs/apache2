@@ -1,0 +1,11 @@
+<% backend = "#{@site.backend.delete_suffix('/')}/" -%>
+<VirtualHost *:<%= @site.port %>>
+  ServerName <%= @site.server_name %>
+  ProxyRequests Off
+  ProxyPreserveHost <%= @site.preserve_host ? 'On' : 'Off' %>
+  <Proxy "<%= backend %>*">
+    Require all granted
+  </Proxy>
+  ProxyPass "/" "<%= backend %>"
+  ProxyPassReverse "/" "<%= backend %>"
+</VirtualHost>

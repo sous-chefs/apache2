@@ -19,6 +19,11 @@ control 'PHP module enabled & running' do
   desc 'php module should be enabled with config'
 
   if (os['family'] == 'redhat' && os['release'].to_i >= 9) || os['family'] == 'fedora'
+    describe http('http://localhost/info.php', headers: { 'Host' => 'pool.example.test' }) do
+      its('status') { should eq 200 }
+      its('body') { should match /PHP Version/ }
+    end
+
     describe command httpd_command do
       its('stdout') { should match(/proxy_fcgi/) }
     end
