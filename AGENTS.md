@@ -45,7 +45,7 @@
   include a C compiler, make, APR, APR-util and PCRE development headers.
   Main-server source installation is outside this package-based API. The existing
   optional mod_auth_cas build additionally needs autoconf, automake and its
-  distribution-specific development packages; retain its RHEL 10 exclusions.
+  distribution-specific development packages.
 
 This cookbook is maintained as a custom-resource-only Sous Chefs cookbook. Prefer Policyfile-based dependency resolution for local development, ChefSpec, and Kitchen work.
 
@@ -78,8 +78,8 @@ Legacy Arch, FreeBSD, CentOS 7, Scientific Linux, Debian 10/11, Ubuntu 18.04/20.
 * The cookbook defaults to the `event` MPM for supported Linux platforms. Resources such as `apache2_mod_php` that require prefork compatibility should be used with `apache2_install mpm 'prefork'`.
 * `apache2_mod_reqtimeout` is the slow-client protection resource and should remain available in default installs.
 * `apache2_mod_auth_cas` builds from source on RHEL-family, Amazon Linux, Fedora, and openSUSE platforms because native packages are not consistently available.
-* RHEL 10-family platforms do not currently provide the legacy PCRE 1 development package required by the current `mod_auth_cas` source build path.
-* `apache2_mod_wsgi` is excluded from Amazon Linux 2023 and openSUSE Leap CI because package/service behavior is currently unreliable there.
+* EL10 uses the default mod_auth_cas 1.3 source with PCRE2. Legacy PCRE1 builds remain unsupported there.
+* `apache2_mod_wsgi` uses an explicit source build on Amazon Linux 2023 and apache2-mod_wsgi on Leap 16.
 * `apache2_mod_php` is not available on Fedora, Amazon Linux, or RHEL-family platforms newer than 8; tests use PHP-FPM fallback coverage for those platforms.
 * Leap 16 reports `opensuseleap` and uses `apache2-mod_php8` with the
   `php_module` identifier. Its package postinstall invokes `a2enmod php8`, so

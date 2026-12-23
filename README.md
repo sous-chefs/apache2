@@ -134,6 +134,7 @@ Example wrapper cookbooks:
 * [mod_status](documentation/apache2_mod_status.md)
 * [mod_userdir](documentation/apache2_mod_userdir.md)
 * [mod_wsgi](documentation/apache2_mod_wsgi.md)
+* [wsgi_application](documentation/apache2_wsgi_application.md)
 * [module](documentation/apache2_module.md)
 * [service](documentation/apache2_service.md)
 * [site](documentation/apache2_site.md)

@@ -34,3 +34,14 @@ apache2_mod_wsgi 'default' do
   action :delete
 end
 ```
+
+## Amazon Linux 2023
+
+The distribution repositories lack mod_wsgi. Set `install_method 'source'`
+to compile the pinned PyPI release with the system Python and Apache headers.
+This mode manages mod_wsgi.so directly. Use the same method on deletion.
+The default `package` method continues to support custom package names.
+
+The source installation records ownership after a successful build.
+Creation and deletion stop before changing the module configuration if an
+existing module lacks the cookbook's ownership marker.

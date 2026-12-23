@@ -8,6 +8,15 @@ apache_user = default_apache_user
 apache_group = default_apache_group
 docroot_dir = default_docroot_dir
 
+directory "#{apache_dir}/conf.d" do
+  recursive true
+end
+
+file "#{apache_dir}/conf.d/local-site.conf" do
+  content "# Preserve local configuration\n"
+  action :create_if_missing
+end
+
 apache2_install 'default' do
   mpm 'prefork'
   notifies :restart, 'apache2_service[default]'

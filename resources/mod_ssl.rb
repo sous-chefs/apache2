@@ -98,13 +98,6 @@ action :create do
   end
 
   apache2_module 'socache_shmcb'
-
-  %w( conf.d conf.modules.d ).each do |dir|
-    directory "#{apache_dir}/#{dir}" do
-      recursive true
-      action :delete
-    end
-  end
 end
 
 action :delete do

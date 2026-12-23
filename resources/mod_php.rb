@@ -43,20 +43,6 @@ action :create do
   # install mod_php package (if requested)
   package new_resource.package_name do
     only_if { new_resource.install_package }
-    notifies :delete, 'directory[purge distro conf.modules.d]', :immediately
-    notifies :delete, 'directory[purge distro conf.d]', :immediately
-  end
-
-  directory 'purge distro conf.modules.d' do
-    path "#{apache_dir}/conf.modules.d"
-    recursive true
-    action :nothing
-  end
-
-  directory 'purge distro conf.d' do
-    path "#{apache_dir}/conf.d"
-    recursive true
-    action :nothing
   end
 
   apache2_module 'php' do

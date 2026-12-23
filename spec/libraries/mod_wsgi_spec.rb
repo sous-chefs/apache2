@@ -42,8 +42,8 @@ RSpec.describe Apache2::Cookbook::Helpers do
 
     context 'suse' do
       let(:platform_family) { 'suse' }
-      let(:platform_version) { '15.1' }
-      it { expect(subject.apache_mod_wsgi_package).to eq 'apache2-mod_wsgi-python3' }
+      let(:platform_version) { '16.0' }
+      it { expect(subject.apache_mod_wsgi_package).to eq 'apache2-mod_wsgi' }
     end
   end
 
@@ -80,7 +80,7 @@ RSpec.describe Apache2::Cookbook::Helpers do
 
     context 'suse' do
       let(:platform_family) { 'suse' }
-      let(:platform_version) { '15.1' }
+      let(:platform_version) { '16.0' }
       it { expect(subject.apache_mod_wsgi_filename).to eq 'mod_wsgi.so' }
     end
   end
