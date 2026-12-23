@@ -49,3 +49,46 @@ describe 'apache2_install' do
     end
   end
 end
+
+describe 'apache2_conf' do
+  step_into :apache2_conf
+  platform 'ubuntu'
+
+  context 'explicit extension and custom path' do
+    recipe do
+      apache2_conf 'security.conf' do
+        path '/etc/local'
+      end
+    end
+
+    it { is_expected.to create_template('/etc/local/security.conf') }
+    it { is_expected.to create_link('/etc/apache2/conf-enabled/security.conf').with(to: '/etc/local/security.conf') }
+  end
+
+  [:disable, :delete].each do |operation|
+    context operation.to_s do
+      recipe do
+        apache2_conf 'security.conf' do
+          action operation
+        end
+      end
+
+      before do
+        allow(::File).to receive(:symlink?).and_call_original
+        allow(::File).to receive(:symlink?).with('/etc/apache2/conf-enabled/security.conf').and_return(true)
+      end
+
+      it 'preserves regular files at the enabled path' do
+        allow(::File).to receive(:symlink?).with('/etc/apache2/conf-enabled/security.conf').and_return(false)
+        is_expected.not_to delete_link('/etc/apache2/conf-enabled/security.conf')
+      end
+
+      it { is_expected.to delete_link('/etc/apache2/conf-enabled/security.conf') }
+      if operation == :delete
+        it { is_expected.to delete_file('/etc/apache2/conf-available/security.conf') }
+      else
+        it { is_expected.not_to delete_file('/etc/apache2/conf-available/security.conf') }
+      end
+    end
+  end
+end

@@ -31,7 +31,12 @@ property :template_cookbook, String,
 property :apache_service_notification, Symbol,
          equal_to: %i( reload restart ),
          default: :reload,
-         description: 'Service notifcation for apache2 service, accepts reload or restart.'
+         description: 'Service notification for apache2 service, accepts reload or restart.'
+
+def after_created
+  super
+  notifies apache_service_notification, 'apache2_service[default]', :delayed if property_is_set?(:apache_service_notification)
+end
 
 action :enable do
   # Create apache2_mod_resource if we want it configured

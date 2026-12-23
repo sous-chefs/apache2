@@ -33,3 +33,11 @@ control 'disabled-site' do
     it { should_not exist }
   end
 end
+
+control 'configuration-link' do
+  base = %w(debian suse).include?(os.family) ? '/etc/apache2' : '/etc/httpd'
+  describe file("#{base}/conf-enabled/local-example.conf") do
+    its('link_path') { should eq "#{base}/conf-available/local-example.conf" }
+    its('content') { should include 'Managed by apache2_conf' }
+  end
+end

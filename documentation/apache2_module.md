@@ -72,4 +72,4 @@ end
 | Property | Type | Default | Description |
 | --- | --- | --- | --- |
 | `path` | String | `platform module directory + mod_name` | Full path to the module shared object. |
-| `apache_service_notification` | Symbol | `:reload` | Reserved notification preference; notify apache2_service explicitly. |
+| `apache_service_notification` | Symbol | Unset | Set explicitly to :reload or :restart to notify apache2_service[default] on changes at the end of the run. Omit to manage notifications yourself. |
