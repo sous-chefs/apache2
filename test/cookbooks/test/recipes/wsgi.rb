@@ -6,17 +6,24 @@ apt_update 'update'
 
 apache_helpers = self
 
+directory "#{apache_dir}/conf.modules.d" do
+  recursive true
+end
+
+file "#{apache_dir}/conf.modules.d/local-site.conf" do
+  content "# Preserve local configuration\n"
+  action :create_if_missing
+end
+
 apache2_install 'default' do
   mpm 'prefork'
   notifies :restart, 'apache2_service[default]'
 end
 
 apache2_mod_wsgi '' do
+  install_method 'source' if platform_family?('amazon')
   notifies :reload, 'apache2_service[default]'
 end
-
-# Required for hello world on suse
-package 'python3-webencodings' if platform_family?('suse')
 
 app_dir = '/var/www/wsgi_site/htdocs'
 wsgi_dir = '/var/www/wsgi_site/wsgi-scripts'
@@ -54,6 +61,15 @@ end
 apache2_site '000-default' do
   notifies :reload, 'apache2_service[default]'
   action :disable
+end
+
+%w(shop news).each do |app|
+  apache2_wsgi_application app do
+    server_name "#{app}.example.test"
+    script "#{wsgi_dir}/test.wsgi"
+    threads 2
+    notifies :reload, 'apache2_service[default]'
+  end
 end
 
 apache2_service 'default' do

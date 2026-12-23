@@ -101,20 +101,6 @@ action :install do
 
       package 'mod_auth_cas' do
         notifies :run, 'execute[generate-module-list]', :immediately
-        notifies :delete, 'directory[purge distro conf.modules.d]', :immediately
-        notifies :delete, 'directory[purge distro conf.d]', :immediately
-      end
-
-      directory 'purge distro conf.modules.d' do
-        path "#{apache_dir}/conf.modules.d"
-        recursive true
-        action :nothing
-      end
-
-      directory 'purge distro conf.d' do
-        path "#{apache_dir}/conf.d"
-        recursive true
-        action :nothing
       end
 
       file "#{apache_dir}/conf.d/auth_cas.conf" do

@@ -159,13 +159,6 @@ action :install do
     end
   end
 
-  %w( conf.d conf.modules.d ).each do |dir|
-    directory "#{apache_dir}/#{dir}" do
-      recursive true
-      action :delete
-    end
-  end
-
   directory new_resource.log_dir do
     # On EL match the httpd package's tmpfiles.d mode (0700 root:root) so
     # systemd-tmpfiles doesn't revert it between converges. See cache_dir below.

@@ -93,4 +93,39 @@ describe 'apache2_mod_wsgi' do
       is_expected.to_not install_package('mod_wsgitest')
     end
   end
+
+  context 'Amazon Linux with an explicit source build' do
+    platform 'amazon', '2023'
+
+    recipe do
+      apache2_mod_wsgi 'wsgi' do
+        install_method 'source'
+      end
+    end
+
+    it { is_expected.to render_file('/etc/httpd/conf-enabled/wsgi-sockets.conf').with_content('WSGISocketPrefix /var/run/httpd/wsgi') }
+    it { is_expected.to run_execute('compile mod_wsgi').with(creates: '/usr/lib64/httpd/modules/mod_wsgi.so') }
+    it { is_expected.to enable_apache2_module('wsgi').with(mod_name: 'mod_wsgi.so') }
+    it { is_expected.not_to install_package('python3-mod_wsgi') }
+
+    it 'records ownership only when compilation succeeds' do
+      marker = '/usr/lib64/httpd/modules/mod_wsgi.so.apache2-source'
+      expect(chef_run.file(marker).action).to eq [:nothing]
+      expect(chef_run.execute('compile mod_wsgi')).to notify("file[#{marker}]").to(:create).immediately
+    end
+  end
+
+  context 'unsupported source deletion' do
+    recipe do
+      apache2_mod_wsgi 'wsgi' do
+        install_method 'source'
+        action :delete
+      end
+    end
+
+    it 'fails before disabling the module' do
+      expect_any_instance_of(Chef::Provider).not_to receive(:apache2_module)
+      expect { chef_run }.to raise_error(ArgumentError, /Amazon Linux only/)
+    end
+  end
 end

@@ -392,7 +392,7 @@ module Apache2
         when 'rhel', 'fedora', 'amazon'
           'python3-mod_wsgi'
         when 'suse'
-          'apache2-mod_wsgi-python3'
+          'apache2-mod_wsgi'
         end
       end
 

@@ -22,3 +22,10 @@ control 'auth_cas module enabled & running' do
     its('stdout') { should match(/auth_cas/) }
   end
 end
+
+control 'cas-login-redirect' do
+  describe http('http://localhost/cas-test') do
+    its('status') { should eq 302 }
+    its('headers.Location') { should match %r{^https://login.example.org/cas/login[?]} }
+  end
+end

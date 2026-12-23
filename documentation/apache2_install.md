@@ -121,3 +121,9 @@ end
 | --- | --- | --- | --- |
 | `apache_pkg` | String | `platform-specific` | Name of the server package. |
 | `apache_version` | String | `''` | Version of the server package; empty selects the latest available. |
+
+## Distribution configuration
+
+Installation preserves local files in `conf.d` and `conf.modules.d`.
+The cookbook's default configuration loads managed snippets from `conf-enabled`
+and modules from `mods-enabled`. Check your includes if using a custom template.

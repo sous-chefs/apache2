@@ -65,3 +65,10 @@ control 'PHP module enabled & running' do
     its('body') { should match /PHP Version/ }
   end
 end
+
+control 'preserve-local-configuration' do
+  base = %w(debian suse).include?(os.family) ? '/etc/apache2' : '/etc/httpd'
+  describe file("#{base}/conf.d/local-site.conf") do
+    its('content') { should include 'Preserve local configuration' }
+  end
+end

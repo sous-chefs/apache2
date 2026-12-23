@@ -10,11 +10,29 @@ apache2_install 'default' do
 end
 
 apache2_mod_auth_cas 'default' do
-  # Exercise the EPEL package path on RHEL; SUSE uses its supported source default.
-  install_method 'package' if platform_family?('rhel')
+  # EL10 uses the v1.3 source build with PCRE2.
+  install_method 'package' if platform_family?('rhel') && node['platform_version'].to_i < 10
   directives(
     'CASCookiePath' => "#{cache_dir}/mod_auth_cas/"
   )
+  notifies :reload, 'apache2_service[default]'
+end
+
+directory '/var/www'
+
+file '/var/www/cas-test.txt' do
+  content 'CAS test'
+end
+
+file "#{apache_dir}/conf-enabled/cas-test.conf" do
+  content <<~CONF
+    Alias /cas-test /var/www/cas-test.txt
+    <Location /cas-test>
+      AuthType CAS
+      AuthName "CAS test"
+      Require valid-user
+    </Location>
+  CONF
   notifies :reload, 'apache2_service[default]'
 end
 

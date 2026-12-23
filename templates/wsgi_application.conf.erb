@@ -1,0 +1,11 @@
+<VirtualHost *:80>
+  ServerName <%= @app.server_name %>
+  WSGIDaemonProcess <%= @app.application_name %> processes=<%= @app.processes %> threads=<%= @app.threads %><% if @app.python_home %> python-home=<%= @app.python_home %><% end %>
+  WSGIProcessGroup <%= @app.application_name %>
+  WSGIScriptAlias / "<%= @app.script %>"
+  <Directory "<%= File.dirname(@app.script) %>">
+    <Files "<%= File.basename(@app.script) %>">
+      Require all granted
+    </Files>
+  </Directory>
+</VirtualHost>

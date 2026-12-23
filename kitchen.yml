@@ -61,16 +61,9 @@ suites:
   - name: mod_wsgi
     provisioner:
       named_run_list: wsgi
-    excludes:
-      - amazonlinux-2023
-      - opensuse-leap-16
   - name: mod_auth_cas
     provisioner:
       named_run_list: auth_cas
-    excludes:
-      - almalinux-10
-      - centos-stream-10
-      - rockylinux-10
   - name: install_override
     provisioner:
       named_run_list: install_override
