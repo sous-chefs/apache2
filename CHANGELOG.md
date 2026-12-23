@@ -8,6 +8,21 @@ This file is used to list changes made in each version of the apache2 cookbook.
 * Default generated Apache configuration to `ServerSignature Off`, `Timeout 60`, `KeepAliveTimeout 2`, `MaxKeepAliveRequests 1000`, and event MPM.
 * Remove stale unsupported-platform helper/spec branches and document current platform constraints in `AGENTS.md`.
 
+## [11.1.0](https://github.com/sous-chefs/apache2/compare/v11.0.0...v11.1.0) (2026-12-23)
+
+
+### Features
+
+* add reverse proxy and PHP-FPM virtual hosts ([#975](https://github.com/sous-chefs/apache2/issues/975)) ([fe620bb](https://github.com/sous-chefs/apache2/commit/fe620bb4ec6fc3f10bafa28dbe73771cf11ceb68))
+* manage WSGI applications and preserve local Apache configuration ([#972](https://github.com/sous-chefs/apache2/issues/972)) ([e9bbc25](https://github.com/sous-chefs/apache2/commit/e9bbc25f980d5ebde2be6218662d49d44f1df42b))
+* **proxy:** verify HTTPS upstreams and configure virtual host timeouts ([#976](https://github.com/sous-chefs/apache2/issues/976)) ([3a33cae](https://github.com/sous-chefs/apache2/commit/3a33caeae6c40ce78223a36e741bef32a01f680d))
+* **site:** accept .conf names and optionally fail for missing sites ([#971](https://github.com/sous-chefs/apache2/issues/971)) ([fe06b26](https://github.com/sous-chefs/apache2/commit/fe06b2622e77d163ff26d5136113f84f767279d9))
+
+
+### Bug Fixes
+
+* reconcile configuration links and honour explicit module notifications ([#974](https://github.com/sous-chefs/apache2/issues/974)) ([68d9000](https://github.com/sous-chefs/apache2/commit/68d900020543859b634f7ae58bd9a9bf5bc7003e))
+
 ## [11.0.0](https://github.com/sous-chefs/apache2/compare/v10.1.0...v11.0.0) (2026-11-10)
 
 
