@@ -1,0 +1,14 @@
+<VirtualHost *:<%= @site.port %>>
+  ServerName <%= @site.server_name %>
+  DocumentRoot "<%= @site.document_root %>"
+  SSLEngine on
+  SSLCertificateFile "<%= @site.certificate_file %>"
+  SSLCertificateKeyFile "<%= @site.key_file %>"
+<% if @site.http2 -%>
+  Protocols h2 http/1.1
+<% end -%>
+  <Directory "<%= @site.document_root %>">
+    AllowOverride None
+    Require all granted
+  </Directory>
+</VirtualHost>

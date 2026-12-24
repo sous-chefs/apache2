@@ -71,3 +71,9 @@ suites:
   - name: install_override
     provisioner:
       named_run_list: install_override
+  - name: tls-site
+    includes: [debian-12]
+    provisioner:
+      named_run_list: tls_site
+    verifier:
+      inspec_tests: [test/integration/tls_site]
