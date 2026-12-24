@@ -92,3 +92,17 @@ describe 'apache2_conf' do
     end
   end
 end
+
+describe 'apache2_conf with a custom template' do
+  step_into :apache2_conf
+  platform 'ubuntu'
+
+  recipe do
+    apache2_conf 'frontend' do
+      source 'security.conf.erb'
+    end
+  end
+
+  it { is_expected.to render_file('/etc/apache2/conf-available/frontend.conf').with_content(/ServerTokens Prod/) }
+  it { is_expected.to create_link('/etc/apache2/conf-enabled/frontend.conf').with(to: '/etc/apache2/conf-available/frontend.conf') }
+end
