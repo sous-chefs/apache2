@@ -13,3 +13,15 @@ control 'hello-world' do
     its('body') { should cmp /Hello World/ }
   end
 end
+
+control 'tls-versions' do
+  describe command('openssl s_client -connect 127.0.0.1:443 -tls1_2 -brief </dev/null 2>&1') do
+    its('exit_status') { should eq 0 }
+    its('stdout') { should match(/Protocol version: TLSv1\.2/) }
+  end
+
+  describe command('openssl s_client -connect 127.0.0.1:443 -tls1_3 -brief </dev/null 2>&1') do
+    its('exit_status') { should eq 0 }
+    its('stdout') { should match(/Protocol version: TLSv1\.3/) }
+  end
+end

@@ -21,7 +21,7 @@ property :session_cache_timeout, String,
         description: 'Value for the Apache SSLSessionCacheTimeout directive.'
 
 property :cipher_suite, String,
-        default: 'EDH+CAMELLIA:EDH+aRSA:EECDH+aRSA+AESGCM:EECDH+aRSA+SHA256:EECDH:+CAMELLIA128:+AES128:+SSLv3:!aNULL:!eNULL:!LOW:!3DES:!MD5:!EXP:!PSK:!DSS:!RC4:!SEED:!IDEA:!ECDSA:kEDH:CAMELLIA128-SHA:AES128-SHA',
+        default: lazy { Apache2::Cookbook::TlsPolicy::CIPHERS.join(':') },
         description: 'Value for the Apache SSLCipherSuite directive.'
 
 property :honor_cipher_order, String,
@@ -29,7 +29,7 @@ property :honor_cipher_order, String,
         description: 'Value for the Apache SSLHonorCipherOrder directive.'
 
 property :protocol, String,
-        default: 'TLSv1.2',
+        default: '-all +TLSv1.2 +TLSv1.3',
         description: 'Value for the Apache SSLProtocol directive.'
 
 property :insecure_renegotiation, String,
@@ -64,6 +64,8 @@ property :directives, Hash,
         description: 'Additional SSL directives as a hash.'
 
 action :create do
+  allowed_protocols = Apache2::Cookbook::TlsPolicy.validate!(new_resource)
+
   if platform_family?('rhel', 'fedora', 'suse', 'amazon')
     package new_resource.mod_ssl_pkg do
       notifies :run, 'execute[generate-module-list]', :immediately
@@ -85,7 +87,7 @@ action :create do
       session_cache_timeout: new_resource.session_cache_timeout,
       cipher_suite: new_resource.cipher_suite,
       honor_cipher_order: new_resource.honor_cipher_order,
-      protocol: new_resource.protocol,
+      protocol: allowed_protocols,
       insecure_renegotiation: new_resource.insecure_renegotiation,
       strict_sni_vhost_check: new_resource.strict_sni_vhost_check,
       compression: new_resource.compression,
