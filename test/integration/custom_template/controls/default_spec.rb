@@ -44,3 +44,33 @@ control 'custom-conf' do
     end
   end
 end
+
+control 'redirect-prefix' do
+  describe http('http://localhost/legacy/index.html') do
+    its('status') { should eq 307 }
+    its('headers.Location') { should match %r{/current/index\.html$} }
+  end
+end
+
+control 'custom-error-page' do
+  describe http('http://localhost/help/not-found') do
+    its('status') { should eq 404 }
+    its('body') { should include 'Custom missing page' }
+  end
+end
+
+if os[:family] == 'debian'
+  control 'brotli-assets' do
+    describe http('http://localhost/assets/style.css', headers: { 'Accept-Encoding' => 'br' }) do
+      its('status') { should eq 200 }
+      its('headers.Content-Encoding') { should eq 'br' }
+    end
+  end
+end
+
+control 'json-access-log' do
+  log_dir = %w(debian suse).include?(os[:family]) ? '/var/log/apache2' : '/var/log/httpd'
+  describe file("#{log_dir}/help.jsonl") do
+    its('content') { should match(/\{"time":\d+,"client":"[^"]+","port":80,"status":404,"bytes":\d+,"duration_us":\d+\}/) }
+  end
+end
