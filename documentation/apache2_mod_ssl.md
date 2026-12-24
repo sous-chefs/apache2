@@ -19,21 +19,35 @@ Manages the Apache `mod_ssl` configuration file and package.
 | pass_phrase_dialog | String | platform-specific | PassPhraseDialog directive. |
 | session_cache | String | `'shmcb:/var/cache/mod_ssl/scache(512000)'` | SSLSessionCache directive. |
 | session_cache_timeout | Integer | `300` | SSLSessionCacheTimeout in seconds. |
-| mutex | String | `'default'` | SSLMutex directive. |
-| random_seed_startup | String | `'file:/dev/urandom 256'` | SSLRandomSeed for startup. |
-| random_seed_connect | String | `'builtin'` | SSLRandomSeed for connect. |
-| cipher_suite | String | platform-specific | SSLCipherSuite directive. |
-| protocol | Array | `['-ALL', '+TLSv1.2']` | Enabled SSL/TLS protocols. |
-| honor_cipher_order | String | `'on'` | SSLHonorCipherOrder directive. |
-| compression | String | `'off'` | SSLCompression directive. |
-| insecure_renegotiation | String | `'off'` | SSLInsecureRenegotiation directive. |
-| strict_sni_vhost_check | String | `'on'` | SSLStrictSNIVHostCheck directive. |
+| cipher_suite | String | ECDHE with AES-GCM or ChaCha20-Poly1305 | Colon-separated TLS 1.2 suites. |
+| protocol | String | `-all +TLSv1.2 +TLSv1.3` | Protocols for incoming and proxied TLS. |
+| honor_cipher_order | String | `On` | SSLHonorCipherOrder directive. |
+| compression | String | `Off` | Must remain off. |
+| insecure_renegotiation | String | `Off` | Must remain off. |
+| strict_sni_vhost_check | String | `Off` | SSLStrictSNIVHostCheck directive. |
+
+## Migrating existing settings
+
+Use `TLSv1.2`, `TLSv1.3` or the default explicit pair. The resource
+rejects earlier versions and open-ended protocol expressions before writing
+configuration. It applies the same policy to outbound proxy connections.
+
+Replace OpenSSL cipher expressions with an explicit subset of the default
+TLS 1.2 suites. These use ECDHE with RSA or ECDSA authentication and
+AES128-GCM-SHA256, AES256-GCM-SHA384 or CHACHA20-POLY1305. TLS 1.3
+suites follow OpenSSL defaults.
+
+Use the dedicated properties for protocol, cipher and compression settings.
+Additional directives must be single-line SSL directives. The resource rejects
+protocol and cipher overrides, SSL engine changes, insecure renegotiation and
+OpenSSL configuration commands in the directives hash. Custom templates
+outside this resource must enforce their own policy.
 
 ## Examples
 
 ```ruby
 apache2_mod_ssl 'default' do
-  protocol ['-ALL', '+TLSv1.2', '+TLSv1.3']
+  protocol 'TLSv1.3'
 end
 ```
 
