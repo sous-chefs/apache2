@@ -151,3 +151,17 @@ control 'pid file' do
     end
   end
 end
+
+control 'directory-indexes-disabled' do
+  docroot = os[:family] == 'suse' ? '/srv/www/htdocs' : '/var/www/html'
+  only_if('Only the default recipe installs the listing fixture') { file("#{docroot}/without-index/listing-test.txt").exist? }
+
+  describe http('http://127.0.0.1/without-index/') do
+    its('status') { should eq 403 }
+    its('body') { should_not match(/listing-test\.txt/) }
+  end
+
+  describe http('http://127.0.0.1/without-index/listing-test.txt') do
+    its('status') { should eq 200 }
+  end
+end

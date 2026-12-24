@@ -7,6 +7,7 @@ apache2_install 'default' do
 end
 
 apache2_module 'info' do
+  acknowledge_risk true
   conf true
   template_cookbook 'test'
   notifies :reload, 'apache2_service[default]'

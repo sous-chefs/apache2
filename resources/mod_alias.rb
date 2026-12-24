@@ -5,7 +5,7 @@ unified_mode true
 include Apache2::Cookbook::Helpers
 
 property :options, Array,
-         default: %w(Indexes MultiViews SymLinksIfOwnerMatch),
+         default: %w(MultiViews SymLinksIfOwnerMatch),
          description: 'Alias options'
 
 property :icondir, String,

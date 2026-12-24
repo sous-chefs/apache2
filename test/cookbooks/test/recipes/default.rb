@@ -19,3 +19,10 @@ end
 apache2_service 'default' do
   action %i(enable start)
 end
+
+docroot = platform_family?('suse') ? '/srv/www/htdocs' : '/var/www/html'
+directory "#{docroot}/without-index"
+
+file "#{docroot}/without-index/listing-test.txt" do
+  content 'fixture'
+end

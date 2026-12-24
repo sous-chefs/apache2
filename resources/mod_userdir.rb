@@ -8,7 +8,7 @@ property :public_html_dir, String,
          description: 'User document directory pattern.'
 
 property :options, String,
-         default: 'MultiViews Indexes SymLinksIfOwnerMatch IncludesNoExec',
+         default: 'MultiViews SymLinksIfOwnerMatch IncludesNoExec',
          description: 'Apache Options applied to user document directories.'
 
 property :allow_override, String,
