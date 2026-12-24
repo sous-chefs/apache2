@@ -1,3 +1,18 @@
+<% if @pool && !@pool.members.empty? -%>
+<IfModule !proxy_balancer_module>
+  Error "Enable proxy_balancer before configuring balancer members"
+</IfModule>
+<% if @pool.health_check_path -%>
+<IfModule !proxy_hcheck_module>
+  Error "Enable proxy_hcheck before configuring health checks"
+</IfModule>
+<% end -%>
+<Proxy "balancer://<%= @pool.balancer_name %>">
+<% @pool.members.each do |url| -%>
+  BalancerMember "<%= url %>"<% if @pool.health_check_path %> hcmethod=GET hcuri=<%= @pool.health_check_path %> hcinterval=<%= @pool.health_check_interval %> hcfails=<%= @pool.health_check_failures %> hcpasses=<%= @pool.health_check_passes %><% end %>
+<% end -%>
+</Proxy>
+<% end -%>
 <IfModule mod_proxy_balancer.c>
   # Balancer manager enables dynamic update of balancer members (needs mod_status)
   #

@@ -1,4 +1,3 @@
-<% backend = "#{@site.backend.delete_suffix('/')}/" -%>
 <VirtualHost *:<%= @site.port %>>
   ServerName <%= @site.server_name %>
   ProxyRequests Off
@@ -14,9 +13,12 @@
   SSLProxyCACertificateFile "<%= @site.backend_ca_file %>"
 <% end -%>
   ProxyPreserveHost <%= @site.preserve_host ? 'On' : 'Off' %>
+<% @site.paths.sort_by { |path, _| -path.length }.push(['/', @site.backend]).each do |path, target| -%>
+<% backend = "#{target.delete_suffix('/')}/" -%>
   <Proxy "<%= backend %>*">
     Require all granted
   </Proxy>
-  ProxyPass "/" "<%= backend %>"
-  ProxyPassReverse "/" "<%= backend %>"
+  ProxyPass "<%= path %>" "<%= backend %>"
+  ProxyPassReverse "<%= path %>" "<%= backend %>"
+<% end -%>
 </VirtualHost>
