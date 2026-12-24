@@ -34,6 +34,10 @@ platforms:
   - name: ubuntu-26.04
 
 suites:
+  - name: proxy-routing
+    includes: [debian-12]
+    provisioner:
+      named_run_list: proxy_routing
   - name: removal
     provisioner:
       named_run_list: removal

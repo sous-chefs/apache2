@@ -10,7 +10,11 @@
     Require all granted
     DirectoryIndex index.php index.html
     <FilesMatch "\.php$">
+<% if @site.socket -%>
       SetHandler "proxy:unix:<%= @site.socket %>|fcgi://localhost/"
+<% else -%>
+      SetHandler "proxy:fcgi://<%= @site.tcp_host %>:<%= @site.tcp_port || 9000 %>"
+<% end -%>
     </FilesMatch>
   </Directory>
 </VirtualHost>
