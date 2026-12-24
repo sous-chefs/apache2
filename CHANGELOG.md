@@ -8,6 +8,28 @@ This file is used to list changes made in each version of the apache2 cookbook.
 * Default generated Apache configuration to `ServerSignature Off`, `Timeout 60`, `KeepAliveTimeout 2`, `MaxKeepAliveRequests 1000`, and event MPM.
 * Remove stale unsupported-platform helper/spec branches and document current platform constraints in `AGENTS.md`.
 
+## [12.0.0](https://github.com/sous-chefs/apache2/compare/v11.1.0...v12.0.0) (2026-12-24)
+
+
+### ⚠ BREAKING CHANGES
+
+* Acknowledge each intentionally enabled guarded module and restrict forward proxy clients. Update callers relying on implicit directory indexes. The resource validates declarations, not the contents of binaries or unmanaged configuration.
+* Migrate open-ended protocol and cipher expressions to the documented explicit settings. Non-SSL directives belong outside the SSL directives hash.
+
+### Features
+
+* add WebSocket routes, path mapping, balancer probes and TCP PHP-FPM ([#978](https://github.com/sous-chefs/apache2/issues/978)) ([3445070](https://github.com/sous-chefs/apache2/commit/34450709fa24823f6999e14ccff91298ae263297))
+* configure Apache access controls, password files, security headers and CSP ([#983](https://github.com/sous-chefs/apache2/issues/983)) ([df16c9d](https://github.com/sous-chefs/apache2/commit/df16c9df75da82452b06228bf046ea885d9db63d))
+* manage Apache redirects, error pages, Brotli and JSON access logs ([#982](https://github.com/sous-chefs/apache2/issues/982)) ([7c9c85d](https://github.com/sous-chefs/apache2/commit/7c9c85d2d8d281fea053f52bbd3a321f81e49d99))
+* reuse Apache configuration templates across named snippets ([#977](https://github.com/sous-chefs/apache2/issues/977)) ([6722a93](https://github.com/sous-chefs/apache2/commit/6722a93a683441f827ad9c398dda8bacff57e2ac))
+* validate staged virtual hosts and configure TLS and HTTP/2 ([#979](https://github.com/sous-chefs/apache2/issues/979)) ([54d7ec7](https://github.com/sous-chefs/apache2/commit/54d7ec7425288574e79727cdfabeb10c8fc5afe5))
+
+
+### Bug Fixes
+
+* guard module loading and forward proxies and disable directory listings ([#981](https://github.com/sous-chefs/apache2/issues/981)) ([1271467](https://github.com/sous-chefs/apache2/commit/1271467da44b7bc35de0eb52c5455829c5c6e583))
+* require TLS 1.2 or newer on Apache and proxy connections ([#980](https://github.com/sous-chefs/apache2/issues/980)) ([41e870d](https://github.com/sous-chefs/apache2/commit/41e870dd400efaf78d24c7b6e753a708e3ecdf47))
+
 ## [11.1.0](https://github.com/sous-chefs/apache2/compare/v11.0.0...v11.1.0) (2026-12-23)
 
 
