@@ -73,3 +73,36 @@ end
 | --- | --- | --- | --- |
 | `path` | String | `platform module directory + mod_name` | Full path to the module shared object. |
 | `apache_service_notification` | Symbol | Unset | Set explicitly to :reload or :restart to notify apache2_service[default] on changes at the end of the run. Omit to manage notifications yourself. |
+
+## Migration for guarded modules
+
+Enabling `info`, `dumpio`, `example` or `proxy_connect` now requires `acknowledge_risk true` on that module. The guard also checks the declared module filename, path and identifier. Disabling or deleting a module needs no acknowledgement.
+
+| Module | Review before enabling |
+| --- | --- |
+| [info](https://httpd.apache.org/docs/2.4/mod/mod_info.html) | Restrict server information to administrators. It can disclose configuration details. |
+| [dumpio](https://httpd.apache.org/docs/2.4/mod/mod_dumpio.html) | Diagnostic logging can capture request and response contents. Limit its use and protect logs. |
+| example | Example handlers are for development. Leave them disabled on production servers. |
+| [proxy_connect](https://httpd.apache.org/docs/2.4/mod/mod_proxy_connect.html) | CONNECT permits tunnelling. Restrict client access and destination ports before enabling it. |
+
+```ruby
+apache2_module 'info' do
+  acknowledge_risk true
+  mod_conf info_allow_list: %w(127.0.0.1 ::1)
+end
+```
+
+Custom templates remain responsible for restricting access. For modules declared through [apache2_install](apache2_install.md), acknowledge each name in `acknowledged_modules` instead. The acknowledgement does not enable the module by itself.
+
+### External module paths
+
+A `path` outside the distribution's module directory also requires explicit acknowledgement. Use an absolute path without whitespace. Check the publisher, artifact integrity, permissions and compatibility with the installed Apache version before loading a third-party module.
+
+```ruby
+apache2_module 'vendor' do
+  path '/opt/vendor/mod_vendor.so'
+  acknowledge_risk true
+end
+```
+
+The guard checks the declared path. It does not verify binary contents, resolve distribution symlinks or inspect unmanaged `LoadModule` directives. The standard PHP, WSGI and CAS integrations use the distribution module directory and need no extra setting.

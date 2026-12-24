@@ -88,6 +88,9 @@ property :modules, [String, Array],
          default: lazy { default_modules },
          description: 'List of default modules activated.'
 
+property :acknowledged_modules, Array, default: [],
+                                       description: 'Guarded modules explicitly accepted in the modules list.'
+
 property :mod_conf, Hash,
          default: {},
          description: 'other default modules optional configuration, passed with an Hash of Hash using the module name as key.'
@@ -136,6 +139,7 @@ property :sysconfig_additional_params, Hash,
          description: 'Hash of additional sysconfig parameters to apply to the system'
 
 action :install do
+  Apache2::Cookbook::ModulePolicy.validate_modules(new_resource.modules, new_resource.acknowledged_modules)
   package [new_resource.apache_pkg, perl_pkg] do
     version [new_resource.apache_version, nil] unless new_resource.apache_version.empty?
   end
@@ -377,9 +381,11 @@ action :install do
     end
   end
 
-  new_resource.modules.each do |mod|
+  Array(new_resource.modules).each do |mod|
+    accepted = new_resource.acknowledged_modules.include?(Apache2::Cookbook::ModulePolicy.guarded_name(mod))
     apache2_module mod do
-      mod_conf new_resource.mod_conf[mod.to_sym]
+      acknowledge_risk accepted
+      mod_conf new_resource.mod_conf[mod.to_sym] || {}
     end
   end
 end

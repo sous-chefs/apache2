@@ -4,6 +4,9 @@ provides :apache2_module
 unified_mode true
 include Apache2::Cookbook::Helpers
 
+property :acknowledge_risk, [true, false], default: false,
+                                           description: 'Explicitly accept the risk of enabling a guarded module or loading an external binary.'
+
 property :mod_name, String,
          default: lazy { "mod_#{name}.so" },
          description: 'The full name of the file'
@@ -39,6 +42,19 @@ def after_created
 end
 
 action :enable do
+  guarded = Apache2::Cookbook::ModulePolicy.guarded_name(new_resource.name, new_resource.mod_name, new_resource.path, new_resource.identifier)
+  if guarded && !new_resource.acknowledge_risk
+    raise ArgumentError, "Review the risks of mod_#{guarded} and set acknowledge_risk true before enabling it"
+  end
+
+  path = new_resource.path
+  unless path.start_with?('/') && !path.match?(/[[:space:][:cntrl:]]/)
+    raise ArgumentError, 'Use an absolute module path without whitespace or control characters'
+  end
+  if ::File.dirname(path) != apache_libexec_dir && !new_resource.acknowledge_risk
+    raise ArgumentError, "Review module binaries outside #{apache_libexec_dir} and set acknowledge_risk true before enabling them"
+  end
+
   # Create apache2_mod_resource if we want it configured
   if new_resource.conf
     # manage template directly if using template from external cookbook since no mod_ resource for it, probably

@@ -127,3 +127,20 @@ end
 Installation preserves local files in `conf.d` and `conf.modules.d`.
 The cookbook's default configuration loads managed snippets from `conf-enabled`
 and modules from `mods-enabled`. Check your includes if using a custom template.
+
+## Migration for diagnostic and tunnelling modules
+
+Review the [guarded modules](apache2_module.md#migration-for-guarded-modules) before adding any to `modules`. The `acknowledged_modules` array defaults to empty. An unacknowledged guarded module fails the install before package changes. Ordinary reverse proxy modules such as `proxy` and `proxy_http` need no acknowledgement.
+
+```ruby
+apache2_install 'default' do
+  modules lazy { default_modules + %w(info) }
+  acknowledged_modules %w(info)
+end
+```
+
+## Directory listing migration
+
+The main and welcome-page templates no longer enable automatic directory listings. The icon alias and user directory options also omit `Indexes` by default. Existing index pages and directly requested files remain accessible under their usual access rules.
+
+If a directory intentionally publishes a file listing, keep `autoindex` enabled and set `Options +Indexes` in a narrowly scoped `<Directory>` block for that path. Review custom templates independently.

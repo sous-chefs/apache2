@@ -109,13 +109,13 @@ Include ports.conf
 </Directory>
 
 <Directory "<%= @docroot_dir %>"> <%# nosemgrep: ruby.rails.security.audit.xss.templates.unquoted-attribute.unquoted-attribute %>
-        Options Indexes FollowSymLinks
+        Options FollowSymLinks
         AllowOverride None
         Require all granted
 </Directory>
 
 #<Directory /srv/>
-#       Options Indexes FollowSymLinks
+#       Options FollowSymLinks
 #       AllowOverride None
 #       Require all granted
 #</Directory>
