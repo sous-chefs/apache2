@@ -1,0 +1,17 @@
+<Location "<%= @location %>">
+  AuthMerging And
+<% if @password_id -%>
+  AuthType Basic
+  AuthName "<%= @realm %>"
+  AuthBasicProvider file
+  AuthUserFile "<%= @apache_dir %>-passwords/.htpasswd-<%= @password_id %>"
+<% end -%>
+  <RequireAll>
+<% unless @networks.empty? -%>
+    Require ip <%= @networks.join(' ') %>
+<% end -%>
+<% if @password_id -%>
+    Require valid-user
+<% end -%>
+  </RequireAll>
+</Location>

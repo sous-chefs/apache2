@@ -44,6 +44,11 @@ suites:
   - name: default
     provisioner:
       named_run_list: default
+  - name: access_controls
+    includes:
+      - debian-12
+    provisioner:
+      named_run_list: access_controls
   - name: custom_template
     provisioner:
       named_run_list: custom_template

@@ -1,0 +1,6 @@
+<Location "<%= @location %>">
+<% @headers.each do |name, value| -%>
+  Header onsuccess unset <%= name %>
+  Header always set <%= name %> "<%= value %>"
+<% end -%>
+</Location>
