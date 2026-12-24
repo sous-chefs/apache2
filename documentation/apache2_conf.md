@@ -70,3 +70,14 @@ apache2_conf 'default' do
   action :delete
 end
 ```
+
+## Using a shared template
+
+Set the optional `source` string to render a named snippet using a different template from `template_cookbook`. Omitting it keeps the default filename lookup.
+
+```ruby
+apache2_conf 'frontend' do
+  source 'frontend-policy.conf.erb'
+  template_cookbook 'my_web_app'
+end
+```

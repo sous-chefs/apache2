@@ -10,6 +10,9 @@ property :path, String,
          default: lazy { "#{apache_dir}/conf-available" },
          description: 'Path to the conf-available directory'
 
+property :source, String,
+         description: 'Template source to use instead of the default filename'
+
 property :options, Hash,
          default: {
            server_tokens: 'Prod',
@@ -22,6 +25,7 @@ action :enable do
   verify_enabled_path!
   template available_path do
     cookbook new_resource.template_cookbook
+    source new_resource.source if new_resource.source
     owner 'root'
     group new_resource.root_group
     backup false
